@@ -17,9 +17,17 @@ jobs:
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
       - name: Set up .NET 9
         uses: actions/setup-dotnet@v4 # v4.8.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet
         with:
           dotnet-version: '9.0.x'
           distribution: 'zulu' # Alternative distribution options are available.
+      - name: Verify .NET Installation
+        shell: powershell
+        run: |
+          dotnet --version
+          dotnet --list-sdks
+          dotnet --info
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
