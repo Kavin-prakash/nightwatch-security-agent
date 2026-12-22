@@ -1,0 +1,24 @@
+{
+  "application": "LegacyOps.Api",
+  "warning": "Intentionally vulnerable local demonstration target. Never deploy.",
+  "items": [
+    { "id": "VULN-CMD-001", "category": "CWE-78", "severity": "critical", "endpoint": "GET /api/operations/ping", "title": "OS command injection" },
+    { "id": "VULN-PATH-001", "category": "CWE-22", "severity": "high", "endpoint": "GET /api/operations/file", "title": "Path traversal" },
+    { "id": "VULN-SSRF-001", "category": "CWE-918", "severity": "high", "endpoint": "GET /api/operations/fetch", "title": "Server-side request forgery" },
+    { "id": "VULN-TLS-001", "category": "CWE-295", "severity": "high", "endpoint": "GET /api/operations/fetch-insecure", "title": "TLS certificate validation disabled" },
+    { "id": "VULN-XXE-001", "category": "CWE-611", "severity": "high", "endpoint": "POST /api/operations/xml", "title": "XML external entity processing" },
+    { "id": "VULN-ZIP-001", "category": "CWE-22", "severity": "high", "endpoint": "POST /api/operations/extract", "title": "Zip Slip archive extraction" },
+    { "id": "VULN-REDIRECT-001", "category": "CWE-601", "severity": "medium", "endpoint": "GET /api/operations/redirect", "title": "Unvalidated redirect" },
+    { "id": "VULN-REGEX-001", "category": "CWE-1333", "severity": "high", "endpoint": "GET /api/operations/regex", "title": "Regular expression denial of service" },
+    { "id": "VULN-LOG-001", "category": "CWE-117", "severity": "medium", "endpoint": "POST /api/operations/log", "title": "Log injection" },
+    { "id": "VULN-ERR-001", "category": "CWE-209", "severity": "medium", "endpoint": "middleware", "title": "Developer exception details enabled" },
+    { "id": "VULN-ERR-002", "category": "CWE-209", "severity": "medium", "endpoint": "GET /api/operations/debug-file", "title": "Sensitive error disclosure" },
+    { "id": "VULN-CRYPTO-001", "category": "CWE-328", "severity": "high", "endpoint": "GET /api/crypto/md5", "title": "Weak MD5 hashing" },
+    { "id": "VULN-CRYPTO-002", "category": "CWE-328", "severity": "high", "endpoint": "GET /api/crypto/sha1", "title": "Weak SHA-1 hashing" },
+    { "id": "VULN-RNG-001", "category": "CWE-338", "severity": "high", "endpoint": "GET /api/crypto/token", "title": "Predictable security token" },
+    { "id": "VULN-SECRET-001", "category": "CWE-798", "severity": "critical", "endpoint": "GET /api/admin/settings", "title": "Hard-coded credential" },
+    { "id": "VULN-AUTH-001", "category": "CWE-862", "severity": "critical", "endpoint": "GET /api/admin/settings", "title": "Missing authorization" },
+    { "id": "VULN-CORS-001", "category": "CWE-942", "severity": "medium", "endpoint": "middleware", "title": "Permissive cross-origin policy" }
+  ]
+}
+

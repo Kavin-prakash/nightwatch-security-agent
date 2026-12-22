@@ -1,0 +1,6 @@
+DEMO DATA ONLY
+
+Customer: Ada Example
+Account: DEMO-1001
+Note: This record is fictional and contains no personal information.
+

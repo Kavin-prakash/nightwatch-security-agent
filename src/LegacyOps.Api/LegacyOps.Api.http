@@ -1,0 +1,26 @@
+@LegacyOps_HostAddress = http://127.0.0.1:5080
+
+### Safe health request
+GET {{LegacyOps_HostAddress}}/health
+Accept: application/json
+
+### Vulnerability inventory
+GET {{LegacyOps_HostAddress}}/vulnerabilities
+Accept: application/json
+
+### Safe sample file request (the implementation itself is vulnerable to traversal)
+GET {{LegacyOps_HostAddress}}/api/operations/file?path=customer-notes.txt
+Accept: text/plain
+
+### Weak hash demonstration
+GET {{LegacyOps_HostAddress}}/api/crypto/md5?value=demo-value
+Accept: application/json
+
+### Predictable token demonstration
+GET {{LegacyOps_HostAddress}}/api/crypto/token
+Accept: application/json
+
+### Unprotected administrative settings containing fake values
+GET {{LegacyOps_HostAddress}}/api/admin/settings
+Accept: application/json
+
