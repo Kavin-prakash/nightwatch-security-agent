@@ -12,6 +12,11 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
     
     steps:
+      - name: Find .NET project files
+        shell: powershell
+        run: |
+          Get-ChildItem -Path . -Recurse -Include *.sln,*.slnx,*.csproj |
+          Select-Object FullName
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
@@ -49,7 +54,42 @@ jobs:
           dotnet tool update dotnet-sonarscanner --tool-path ${{ runner.temp }}\scanner
       - name: Build and analyze
         shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         run: |
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner begin /k:"Kavin-prakash_nightwatch-security-agent_cff9383a-a838-4115-80f5-4ac2f4e8dab7" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.host.url="${{ secrets.SONAR_HOST_URL }}"
-          dotnet build
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          $scanner = "${{ runner.temp }}\scanner\dotnet-sonarscanner.exe"
+
+          $projects = @(Get-ChildItem -Path . -Recurse -File -Include *.sln,*.slnx)
+
+          if ($projects.Count -eq 0) {
+            $projects = @(Get-ChildItem -Path . -Recurse -File -Filter *.csproj)
+          }
+
+          if ($projects.Count -eq 0) {
+            throw "No .NET solution or project file found."
+          }
+
+          if ($projects.Count -gt 1) {
+            $projects | ForEach-Object { Write-Host $_.FullName }
+            throw "Multiple projects found. Specify the solution path."
+          }
+
+          $projectPath = $projects[0].FullName
+
+          Write-Host "Building project: $projectPath"
+
+          & $scanner begin `
+            /k:"Kavin-prakash_nightwatch-security-agent_cff9383a-a838-4115-80f5-4ac2f4e8dab7" `
+            /d:sonar.token="$env:SONAR_TOKEN" `
+            /d:sonar.host.url="$env:SONAR_HOST_URL"
+
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          dotnet build "$projectPath" --configuration Release --no-incremental
+
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          & $scanner end /d:sonar.token="$env:SONAR_TOKEN"
+
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
