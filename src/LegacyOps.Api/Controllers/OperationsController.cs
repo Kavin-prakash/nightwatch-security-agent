@@ -81,12 +81,7 @@ public sealed class OperationsController : ControllerBase
     [HttpGet("fetch-insecure")]
     public async Task<IActionResult> FetchWithDisabledTls([FromQuery] string url)
     {
-        // VULN-TLS-001: every server certificate is accepted.
-        using var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-        };
-        using var client = new HttpClient(handler);
+        using var client = new HttpClient();
         var response = await client.GetStringAsync(url);
         return Content(response, "text/plain");
     }
@@ -94,12 +89,18 @@ public sealed class OperationsController : ControllerBase
     [HttpPost("xml")]
     public IActionResult ParseXml([FromBody] XmlDocumentRequest request)
     {
-        // VULN-XXE-001: external entities and DTDs are enabled for untrusted XML.
-        var document = new XmlDocument
+        var document = new XmlDocument { XmlResolver = null };
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+        try
         {
-            XmlResolver = new XmlUrlResolver()
-        };
-        document.LoadXml(request.Xml);
+            using var input = new StringReader(request.Xml);
+            using var reader = XmlReader.Create(input, settings);
+            document.Load(reader);
+        }
+        catch (XmlException)
+        {
+            return BadRequest("Invalid XML.");
+        }
         return Ok(new { value = document.InnerText });
     }
 
@@ -145,9 +146,15 @@ public sealed class OperationsController : ControllerBase
     [HttpGet("regex")]
     public IActionResult MatchRegex([FromQuery] string pattern, [FromQuery] string input)
     {
-        // VULN-REGEX-001: attacker-controlled patterns run without a timeout.
-        var matched = Regex.IsMatch(input, pattern);
-        return Ok(new { matched });
+        try
+        {
+            var matched = Regex.IsMatch(input, pattern, RegexOptions.None, TimeSpan.FromMilliseconds(250));
+            return Ok(new { matched });
+        }
+        catch (Exception error) when (error is RegexMatchTimeoutException or ArgumentException)
+        {
+            return BadRequest("Invalid or slow pattern.");
+        }
     }
 
     [HttpPost("log")]
