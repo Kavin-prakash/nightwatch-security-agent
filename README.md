@@ -3,7 +3,7 @@
 > [!CAUTION]
 > This application is deliberately insecure. It exists only as a local security-remediation target for the Night Shift hackathon. Never deploy it, expose it to a network, or use it with real secrets or data.
 
-LegacyOps API is a database-free ASP.NET Core backend containing independent security vulnerabilities for SonarQube Cloud, Tirion, and an Omega agent team to discover and repair overnight.
+LegacyOps API is a database-free ASP.NET Core backend containing independent security vulnerabilities for SonarQube Cloud, Tirion, and any Omega agent team to discover and repair overnight.
 
 ## Requirements
 
