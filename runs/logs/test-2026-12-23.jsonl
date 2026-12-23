@@ -1,0 +1,14 @@
+{"time":"2026-12-23T09:00:06.117Z","shift":"test-2026-12-23","event":"collection_started","slot":0}
+{"time":"2026-12-23T09:00:09.373Z","shift":"test-2026-12-23","event":"baseline_read","slot":0,"source":"sonarqube-cloud-main","project":"Kavin-prakash_nightwatch-security-agent","gate":"OK","findings":0}
+{"time":"2026-12-23T09:00:09.374Z","shift":"test-2026-12-23","event":"triage_skipped_no_vulnerabilities","slot":0}
+{"time":"2026-12-23T09:00:09.379Z","shift":"test-2026-12-23","event":"collection_completed","slot":0,"report":{"kind":"REPORT","source":"sonarqube-cloud-main","revision":"1af8a2eb424b","gate":"OK","issues":2,"hotspots":0,"awaitingReview":0,"severity":{"BLOCKER":0,"CRITICAL":0,"MAJOR":0,"MINOR":0,"INFO":0},"priority":{"P1":0,"P2":0,"P3":0},"recommendation":null}}
+{"time":"2026-12-23T09:10:07.225Z","shift":"test-2026-12-23","event":"collection_started","slot":1}
+{"time":"2026-12-23T09:10:08.766Z","shift":"test-2026-12-23","event":"baseline_read","slot":1,"source":"sonarqube-cloud-main","project":"Kavin-prakash_nightwatch-security-agent","gate":"OK","findings":0}
+{"time":"2026-12-23T09:10:08.766Z","shift":"test-2026-12-23","event":"triage_skipped_no_vulnerabilities","slot":1}
+{"time":"2026-12-23T09:10:08.769Z","shift":"test-2026-12-23","event":"collection_completed","slot":1,"report":{"kind":"REPORT","source":"sonarqube-cloud-main","revision":"1af8a2eb424b","gate":"OK","issues":2,"hotspots":0,"awaitingReview":0,"severity":{"BLOCKER":0,"CRITICAL":0,"MAJOR":0,"MINOR":0,"INFO":0},"priority":{"P1":0,"P2":0,"P3":0},"recommendation":null}}
+{"time":"2026-12-23T09:20:07.041Z","shift":"test-2026-12-23","event":"collection_started","slot":2}
+{"time":"2026-12-23T09:20:09.692Z","shift":"test-2026-12-23","event":"baseline_read","slot":2,"source":"sonarqube-cloud-main","project":"Kavin-prakash_nightwatch-security-agent","gate":"OK","findings":0}
+{"time":"2026-12-23T09:20:09.692Z","shift":"test-2026-12-23","event":"triage_skipped_no_vulnerabilities","slot":2}
+{"time":"2026-12-23T09:20:09.695Z","shift":"test-2026-12-23","event":"collection_completed","slot":2,"report":{"kind":"REPORT","source":"sonarqube-cloud-main","revision":"1af8a2eb424b","gate":"OK","issues":2,"hotspots":0,"awaitingReview":0,"severity":{"BLOCKER":0,"CRITICAL":0,"MAJOR":0,"MINOR":0,"INFO":0},"priority":{"P1":0,"P2":0,"P3":0},"recommendation":null}}
+{"time":"2026-12-23T09:30:07.337Z","shift":"test-2026-12-23","event":"report_attempted","completed":3,"kind":"REPORT"}
+{"time":"2026-12-23T09:30:08.516Z","shift":"test-2026-12-23","event":"discord_confirmed","completed":3,"kind":"REPORT"}
