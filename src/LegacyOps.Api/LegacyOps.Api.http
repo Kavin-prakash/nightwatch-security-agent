@@ -24,3 +24,24 @@ Accept: application/json
 GET {{LegacyOps_HostAddress}}/api/admin/settings
 Accept: application/json
 
+### The requests below require Development plus ENABLE_VULNERABILITY_LAB=true.
+### They use synthetic in-memory data and must remain local.
+
+### Reflected HTML input (use a harmless marker during routine checks)
+GET {{LegacyOps_HostAddress}}/api/tonight-lab/welcome?displayName=night-shift-marker
+Accept: text/html
+
+### IDOR demonstration: change the sequential fake account ID from 1001 to 1002
+GET {{LegacyOps_HostAddress}}/api/tonight-lab/accounts/1002
+Accept: application/json
+
+### Mass-assignment demonstration: privileged fields are accepted from the caller
+PUT {{LegacyOps_HostAddress}}/api/tonight-lab/accounts/1001
+Content-Type: application/json
+
+{
+  "displayName": "Ada Demo",
+  "role": "administrator",
+  "creditLimit": 999999
+}
+
