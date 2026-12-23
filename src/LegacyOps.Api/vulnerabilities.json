@@ -18,7 +18,10 @@
     { "id": "VULN-RNG-001", "category": "CWE-338", "severity": "high", "endpoint": "GET /api/crypto/token", "title": "Predictable security token" },
     { "id": "VULN-SECRET-001", "category": "CWE-798", "severity": "critical", "endpoint": "GET /api/admin/settings", "title": "Hard-coded credential" },
     { "id": "VULN-AUTH-001", "category": "CWE-862", "severity": "critical", "endpoint": "GET /api/admin/settings", "title": "Missing authorization" },
-    { "id": "VULN-CORS-001", "category": "CWE-942", "severity": "medium", "endpoint": "middleware", "title": "Permissive cross-origin policy" }
+    { "id": "VULN-CORS-001", "category": "CWE-942", "severity": "medium", "endpoint": "middleware", "title": "Permissive cross-origin policy" },
+    { "id": "VULN-XSS-001", "category": "CWE-79", "severity": "high", "endpoint": "GET /api/tonight-lab/welcome", "title": "Reflected cross-site scripting" },
+    { "id": "VULN-IDOR-001", "category": "CWE-639", "severity": "high", "endpoint": "GET /api/tonight-lab/accounts/{accountId}", "title": "Insecure direct object reference" },
+    { "id": "VULN-MASS-001", "category": "CWE-915", "severity": "high", "endpoint": "PUT /api/tonight-lab/accounts/{accountId}", "title": "Mass assignment of privileged fields" }
   ]
 }
 
