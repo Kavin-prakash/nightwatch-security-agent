@@ -7,14 +7,7 @@ builder.WebHost.UseUrls("http://127.0.0.1:5080");
 
 builder.Services.AddControllers();
 
-// VULN-CORS-001: every origin, method, and header is trusted.
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("DemoWideOpen", policy =>
-        policy.AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader());
-});
+// The demo has no cross-origin clients. Keep browser access same-origin.
 
 var app = builder.Build();
 
@@ -31,7 +24,6 @@ if (!app.Environment.IsDevelopment() &&
 
 // VULN-ERR-001: detailed exceptions are exposed to callers.
 app.UseDeveloperExceptionPage();
-app.UseCors("DemoWideOpen");
 
 app.MapGet("/", () => Results.Json(new
 {
