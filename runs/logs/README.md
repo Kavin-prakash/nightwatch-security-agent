@@ -16,6 +16,8 @@ Use a future test date if the requested window has passed. Keep Windows signed i
 
 The scheduled jobs read [SonarQube Cloud on main](https://sonarcloud.io/summary/overall?id=Kavin-prakash_nightwatch-security-agent&branch=main) anonymously. Local scan commands keep their existing SonarQube settings. When the Cloud scan has no vulnerabilities, the log records that triage was skipped. Such a run proves collection and reporting only, with no completed agent handoffs.
 
+If the latest scheduled result has zero vulnerabilities, the report task uses the Windows account's saved GitHub CLI login to create one sanitized Markdown snapshot under `runs/evidence/` on GitHub `main`. The Discord report links to the confirmed file. A GitHub permission or branch protection failure is logged locally, and the Discord report proceeds without a GitHub link. The raw JSONL and Discord delivery receipt remain local.
+
 ## Fix runs and pull requests
 
 Every live `--fix` run writes a separate `fix-<UTC-date>-<run-id>.jsonl` file here. It records the baseline revision and gate, validated role handoffs, priority counts, candidate verification, and the outcome of any requested GitHub or Discord delivery.

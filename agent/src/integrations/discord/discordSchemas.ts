@@ -5,6 +5,7 @@ const count = z.int().nonnegative();
 export const dashboard = z.strictObject({
   kind: z.literal('REPORT'),
   source: z.literal('sonarqube-cloud-main').optional(),
+  evidenceUrl: z.string().regex(/^https:\/\/github\.com\/Kavin-prakash\/nightwatch-security-agent\/blob\/main\/runs\/evidence\/(?:test|night)-\d{4}-\d{2}-\d{2}\.md$/).optional(),
   revision: z.string().regex(/^[a-f0-9]{12}$/i).nullable(),
   gate: z.enum(['OK', 'WARN', 'ERROR', 'NONE']),
   issues: count, hotspots: count, awaitingReview: count,

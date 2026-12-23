@@ -7,6 +7,7 @@ import { CLOUD_PROJECT, createCloudSonarClient } from './integrations/sonar/sona
 import { sendNotification } from './integrations/discord/discordClient.ts';
 import { aggregateTasks } from './integrations/discord/reportEmbed.ts';
 import { dashboard, type Notification } from './integrations/discord/discordSchemas.ts';
+import { publishShiftEvidence } from './integrations/github/shiftEvidence.ts';
 
 const args = process.argv.slice(2);
 const [mode, action] = args;
@@ -97,6 +98,15 @@ async function report() {
       }
     } catch {
       // An interrupted write cannot be used as report evidence.
+    }
+  }
+  if (latest.kind === 'REPORT' && !latest.recommendation) {
+    try {
+      const evidenceUrl = await publishShiftEvidence(key, contents);
+      latest = { ...latest, evidenceUrl };
+      await event('github_evidence_confirmed', { evidenceUrl });
+    } catch {
+      await event('github_evidence_not_confirmed');
     }
   }
   await event('report_attempted', { completed, kind: latest.kind });

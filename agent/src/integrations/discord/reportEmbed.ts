@@ -54,6 +54,9 @@ export function reportEmbed(report: Dashboard) {
   if (report.source === 'sonarqube-cloud-main') {
     fields.push({ name: 'Analysis source', value: `[SonarQube Cloud · main](${CLOUD_MAIN_URL})`, inline: false });
   }
+  if (report.evidenceUrl) {
+    fields.push({ name: 'Run evidence', value: `[View run log on GitHub](${report.evidenceUrl})`, inline: false });
+  }
   return {
     author: { name: 'NIGHTWATCH  /  nightwatch-security-agent' },
     title: 'Security report',
