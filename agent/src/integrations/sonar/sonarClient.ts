@@ -5,7 +5,23 @@ import * as schemas from './sonarSchemas.ts';
 import { mapFinding } from './findingMapper.ts';
 import { SonarError } from './sonarErrors.ts';
 
+export const CLOUD_PROJECT = 'Kavin-prakash_nightwatch-security-agent';
+export const CLOUD_MAIN_URL = `https://sonarcloud.io/summary/overall?id=${CLOUD_PROJECT}&branch=main`;
+
+export function createCloudSonarClient(request = fetch) {
+  return client({
+    SONAR_HOST_URL: 'https://sonarcloud.io',
+    SONAR_MAIN_PROJECT_KEY: CLOUD_PROJECT,
+    NIGHTSHIFT_MAX_SONAR_RETRIES: 2,
+  }, request, 'main');
+}
+
 export function createSonarClient(config: ScanConfig, request = fetch) {
+  return client(config, request);
+}
+
+function client(config: Omit<ScanConfig, 'SONAR_TOKEN'> & { SONAR_TOKEN?: string },
+  request: typeof fetch, branch?: 'main') {
   const project = config.SONAR_MAIN_PROJECT_KEY;
   const base = config.SONAR_HOST_URL.replace(/\/+$/, '');
   const retries = config.NIGHTSHIFT_MAX_SONAR_RETRIES;
@@ -18,7 +34,7 @@ export function createSonarClient(config: ScanConfig, request = fetch) {
       try {
         const response = await request(url, {
           method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(10_000),
-          headers: { Authorization: `Bearer ${config.SONAR_TOKEN}` },
+          ...(config.SONAR_TOKEN ? { headers: { Authorization: `Bearer ${config.SONAR_TOKEN}` } } : {}),
         });
         if (!response.ok) {
           await response.body?.cancel();
@@ -63,24 +79,27 @@ export function createSonarClient(config: ScanConfig, request = fetch) {
   }
 
   async function latestAnalysis() {
-    const { analyses } = await get('project_analyses/search', schemas.analyses, { project, ps: '1' });
+    const { analyses } = await get('project_analyses/search', schemas.analyses, { project, ps: '1', ...(branch ? { branch } : {}) });
     if (!analyses[0]) throw new SonarError('project_analyses/search', 'no completed analysis');
     return analyses[0];
   }
 
   async function scan() {
-    const { status } = await get('system/status', schemas.health);
-    if (status !== 'UP') throw new SonarError('system/status', 'server not ready');
-    const { valid } = await get('authentication/validate', schemas.auth);
-    if (!valid) throw new SonarError('authentication/validate', 'invalid credentials');
-    const details = await get('components/show', schemas.project, { component: project });
-    if (details.component.key !== project) throw new SonarError('components/show', 'project mismatch');
+    if (!branch) {
+      const { status } = await get('system/status', schemas.health);
+      if (status !== 'UP') throw new SonarError('system/status', 'server not ready');
+      const { valid } = await get('authentication/validate', schemas.auth);
+      if (!valid) throw new SonarError('authentication/validate', 'invalid credentials');
+      const details = await get('components/show', schemas.project, { component: project });
+      if (details.component.key !== project) throw new SonarError('components/show', 'project mismatch');
+    }
     const analysis = await latestAnalysis();
-    const issues = await pages('issues', schemas.issue, { components: project, resolved: 'false' });
-    const hotspots = await pages('hotspots', schemas.hotspot, { project });
+    const issues = await pages('issues', schemas.issue, branch
+      ? { componentKeys: project, branch, resolved: 'false' } : { components: project, resolved: 'false' });
+    const hotspots = await pages('hotspots', schemas.hotspot, branch ? { projectKey: project, branch } : { project });
     const gate = await get('qualitygates/project_status', schemas.gate, { analysisId: analysis.key });
     const metrics = await get('measures/component', schemas.metrics, {
-      component: project, metricKeys: schemas.metricKeys.join(','),
+      component: project, metricKeys: schemas.metricKeys.join(','), ...(branch ? { branch } : {}),
     });
     if (metrics.component.key !== project) throw new SonarError('measures/component', 'project mismatch');
     if ((await latestAnalysis()).key !== analysis.key) {

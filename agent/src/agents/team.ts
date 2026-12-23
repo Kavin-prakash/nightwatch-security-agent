@@ -56,7 +56,12 @@ function byRef<T extends { ref: number }>(rows: T[], count: number) {
 
 // The coordinator owns routing and counts. Models cannot choose tools or add findings.
 type TeamProvider = ModelProvider & { forReport?: (focus: string[], action: string[]) => ModelProvider };
-export async function triage(findings: SecurityFinding[], model: string | ReturnType<typeof directOpenAI>, provider?: TeamProvider) {
+export async function triage(
+  findings: SecurityFinding[],
+  model: string | ReturnType<typeof directOpenAI>,
+  provider?: TeamProvider,
+  roleCompleted?: (role: 'Analyst' | 'Triage' | 'Reporter') => Promise<void>,
+) {
   if (findings.length > 100) throw new TeamError('More than 100 findings; review manually instead of truncating.');
   const inputs = findings.map(({ severity, rule }, index) => ({
     ref: index + 1, severity, rule: /^(?:[\w-]+:)?S\d{1,8}$/.test(rule) ? rule : 'other',
@@ -100,10 +105,12 @@ export async function triage(findings: SecurityFinding[], model: string | Return
   const labels = byRef(await ask('Analyst',
     'Classify each Sonar rule for defensive review. Return [{"ref":1,"category":"other"}]. Categories: access, data, configuration, input, other. Use other if uncertain.',
     inputs, classifications), inputs.length);
+  await roleCompleted?.('Analyst');
   const classified = inputs.map((input, i) => ({ ...input, category: labels[i]!.category }));
   const ranked = byRef(await ask('Triage',
     'Prioritize human review based on severity and category. P1 urgent, P2 normal, P3 low. Return [{"ref":1,"priority":"P1"}].',
     classified, priorities), inputs.length);
+  await roleCompleted?.('Triage');
   const tasks = classified.map((item, i) => ({ ...item, priority: ranked[i]!.priority }))
     .sort((a, b) => a.priority.localeCompare(b.priority));
   const choices = [...new Set(tasks.filter(t => t.priority === tasks[0]!.priority).map(t => t.category))];
@@ -116,5 +123,6 @@ export async function triage(findings: SecurityFinding[], model: string | Return
   if (!tasks.some(t => t.priority === tasks[0]!.priority && t.category === recommendation.focus)) {
     throw new TeamError('Reporter selected a category outside the highest priority group.');
   }
+  await roleCompleted?.('Reporter');
   return { tasks, recommendation };
 }

@@ -4,6 +4,7 @@ const count = z.int().nonnegative();
 
 export const dashboard = z.strictObject({
   kind: z.literal('REPORT'),
+  source: z.literal('sonarqube-cloud-main').optional(),
   revision: z.string().regex(/^[a-f0-9]{12}$/i).nullable(),
   gate: z.enum(['OK', 'WARN', 'ERROR', 'NONE']),
   issues: count, hotspots: count, awaitingReview: count,

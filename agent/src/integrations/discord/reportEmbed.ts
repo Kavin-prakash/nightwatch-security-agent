@@ -1,4 +1,5 @@
 import type { Dashboard } from './discordSchemas.ts';
+import { CLOUD_MAIN_URL } from '../sonar/sonarClient.ts';
 
 const actions = {
   'review-controls': 'Review access controls',
@@ -49,6 +50,9 @@ export function reportEmbed(report: Dashboard) {
       : 'Local only · no PR published';
     fields.push({ name: 'Candidate verification', inline: false,
       value: `**${candidate.edits}** proposed edits · Local checks passed\nSonarQube rescan pending · ${link}` });
+  }
+  if (report.source === 'sonarqube-cloud-main') {
+    fields.push({ name: 'Analysis source', value: `[SonarQube Cloud · main](${CLOUD_MAIN_URL})`, inline: false });
   }
   return {
     author: { name: 'NIGHTWATCH  /  nightwatch-security-agent' },
