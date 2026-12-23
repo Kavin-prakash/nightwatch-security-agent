@@ -14,6 +14,10 @@ npm.cmd test
 
 The ESM build emits `dist/`. Node's test runner loads the erasable TypeScript source directly. Tests use synthetic configuration and temporary files; no credentials or running services are needed.
 
+## Security Vulnerability Demo (32 simulated findings)
+
+From `agent/`, run `npm.cmd run demo:security`. This standalone offline scenario sends 32 fictional records through Omega with scripted responses, then prints a priority-sorted queue and aggregate counts. Expect 8 P1, 16 P2 and 8 P3 tasks. `DEMO-` IDs and `simulation/` paths are fictional, not SonarQube results. The command does not load `.env`, call services, modify the API, publish a PR or post to Discord. The smaller `nightshift:dry-run` example is unchanged.
+
 ## Manual read-only scan
 
 From `agent/`, set these four variables in `.env` or in the process environment (process values take precedence):
