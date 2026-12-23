@@ -15,3 +15,11 @@ Register the tasks from Windows PowerShell under the same signed-in account used
 Use a future test date if the requested window has passed. Keep Windows signed in and awake and the network available. The screen can be locked. The tasks request wake timers and do not change workstation power settings.
 
 The scheduled jobs read [SonarQube Cloud on main](https://sonarcloud.io/summary/overall?id=Kavin-prakash_nightwatch-security-agent&branch=main) anonymously. Local scan commands keep their existing SonarQube settings. When the Cloud scan has no vulnerabilities, the log records that triage was skipped. Such a run proves collection and reporting only, with no completed agent handoffs.
+
+## Fix runs and pull requests
+
+Every live `--fix` run writes a separate `fix-<UTC-date>-<run-id>.jsonl` file here. It records the baseline revision and gate, validated role handoffs, priority counts, candidate verification, and the outcome of any requested GitHub or Discord delivery.
+
+With `--draft`, NightWatch commits one sanitized copy up through candidate verification under `runs/pr-evidence/fix-<run-id>.jsonl` on the fix branch. Follow the PR link in Discord, then open **Files changed** or select **Open the committed run log** in the PR description. The description also shows the UTC timeline and records when a SonarQube rescan is still required. Publication and Discord delivery happen later, so their receipts are retained in the local log using the same run ID.
+
+Keep the JSONL files for local review or an approved private archive. The log folder ignores JSONL files in Git. Review and export only the relevant sanitized entries if sharing further evidence. Neither the PR evidence nor the fix log includes tokens, webhook URLs, model prompts, source snippets, or raw command output. Keep scheduled Cloud scans and manual fix runs separate when reporting results.

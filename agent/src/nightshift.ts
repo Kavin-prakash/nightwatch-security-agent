@@ -14,6 +14,10 @@ import { DiscordError, sendNotification } from './integrations/discord/discordCl
 import { aggregateTasks } from './integrations/discord/reportEmbed.ts';
 import type { Dashboard } from './integrations/discord/discordSchemas.ts';
 import { message } from './integrations/discord/discordMessages.ts';
+import { createFixEvidence } from './state/fixEvidence.ts';
+
+let evidence: Awaited<ReturnType<typeof createFixEvidence>> | undefined;
+let phase: 'baseline' | 'triage' | 'verification' | 'publication' | 'delivery' | 'finalization' = 'baseline';
 
 function demo() {
   const replies = [
@@ -51,13 +55,27 @@ async function main() {
     throw new TeamError('Invalid SonarQube settings. Check npm run scan first.');
   }
   const root = fileURLToPath(new URL('../../', import.meta.url));
+  if (fix) {
+    evidence = await createFixEvidence(root);
+    await evidence.record({ kind: 'fix_started', draftRequested: draft });
+    console.log('Run log:', `runs/logs/${evidence.filename}`);
+  }
   const baseline = await createSonarClient(config).scan();
+  const revision = baseline.analysis.revision ?? '';
+  await evidence?.record({
+    kind: 'baseline_read',
+    revision: /^[a-f0-9]{40,64}$/i.test(revision) ? revision : null,
+    gate: baseline.gate, findings: baseline.findings.length,
+  });
   if (fix && baseline.findings.length) {
     await checkRevision(root, baseline.analysis.revision ?? '');
   }
   const provider = model === null ? tirionProvider(AbortSignal.timeout(120_000)) : undefined;
-  const { tasks, recommendation } = await triage(baseline.findings, model ?? provider!.id, provider);
-  const revision = baseline.analysis.revision ?? '';
+  phase = 'triage';
+  const { tasks, recommendation } = await triage(baseline.findings, model ?? provider!.id, provider,
+    evidence ? role => evidence!.record({ kind: 'agent_completed', role }) : undefined);
+  const counts = aggregateTasks(tasks);
+  await evidence?.record({ kind: 'triage_completed', priority: counts.priority });
   console.log(JSON.stringify({
     mode: draft ? 'draft' : fix ? 'local-candidate' : 'read-only', revision: /^[a-f0-9]{40,64}$/i.test(revision) ? revision : null,
     gate: baseline.gate, unresolvedIssues: baseline.unresolvedCount,
@@ -69,25 +87,38 @@ async function main() {
     revision: /^[a-f0-9]{40,64}$/i.test(revision) ? revision.slice(0, 12) : null,
     hotspots: baseline.hotspots.length,
     awaitingReview: baseline.hotspots.filter(item => item.status === 'TO_REVIEW').length,
-    ...aggregateTasks(tasks), recommendation,
+    ...counts, recommendation,
   };
   if (fix && tasks.length) {
+    phase = 'verification';
     const candidate = await prepareCandidate(root, revision,
       tasks.map(task => baseline.findings[task.ref - 1]!));
+    await evidence!.record({ kind: 'candidate_verified', edits: candidate.count, files: candidate.files.length });
     console.log(candidate.body);
-    const number = draft ? await publishDraft(candidate) : undefined;
-    if (number) console.log('Draft PR:', `https://github.com/Kavin-prakash/nightwatch-security-agent/pull/${number}`);
+    phase = 'publication';
+    const number = draft ? await publishDraft(candidate, evidence!.snapshot()) : undefined;
+    if (number) {
+      console.log('Draft PR:', `https://github.com/Kavin-prakash/nightwatch-security-agent/pull/${number}`);
+      await evidence!.record({ kind: 'draft_published', number });
+    }
     event.candidate = { edits: candidate.count, draft: number };
   }
   if (notify) {
+    phase = 'delivery';
     await sendNotification(process.env.DISCORD_WEBHOOK_URL, event);
     console.log('Discord confirmed delivery.');
+    await evidence?.record({ kind: 'discord_confirmed' });
   } else console.log('Discord preview only:', message(event));
+  phase = 'finalization';
+  await evidence?.record({ kind: 'run_completed' });
 }
 
 try {
   await main();
 } catch (error) {
+  await evidence?.record({ kind: 'run_failed', phase }).catch(() => {
+    console.error('Could not append the failure record to the local run log.');
+  });
   console.error(error instanceof CandidateError || error instanceof DiscordError || error instanceof DirectError || error instanceof TeamError || error instanceof SonarError ? error.message : 'NightWatch failed');
   process.exitCode = 1;
 }
