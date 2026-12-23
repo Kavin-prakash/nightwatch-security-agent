@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [What NightWatch automates](README.md#what-nightwatch-automates) · [Agent reference](agent/README.md)
 
-Start at the repository root. The offline demo is the fastest way to evaluate the Omega team. To reproduce the live demo, run the build on the Windows runner, confirm the local SonarQube analysis, and start NightWatch from `agent/`. Publishing a draft and sending Discord notifications are separate opt-in steps.
+Start at the repository root. The offline demo is the fastest way to evaluate the Omega team. To reproduce the live demo, run the build on the Windows runner, confirm the local SonarQube analysis, and start NightWatch from `agent/`. Publishing a draft and sending Discord notifications are separate opt-in steps..
 
 ## 1. Check prerequisites
 
